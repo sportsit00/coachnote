@@ -140,6 +140,10 @@ textarea:focus{outline:none;border-color:var(--ink);background:#fff}
 .pl{margin-top:14px;font-size:14px;line-height:2;color:rgba(255,255,255,.9)}
 .gamelink{display:block;text-decoration:none;color:#fff;background:var(--ink);border-radius:22px;padding:22px;margin:26px 0 10px}
 .gamelink b{display:block;font-size:19px;margin:6px 0 4px}.gamelink em{display:block;font-style:normal;font-size:13px;color:rgba(255,255,255,.6);line-height:1.5}.gamelink i{display:inline-block;font-style:normal;margin-top:14px;background:#fff;color:var(--ink);font-weight:800;font-size:13.5px;border-radius:12px;padding:10px 14px}
+.sdrill{border:1px solid var(--line);border-radius:20px;padding:18px;margin:10px 0;background:#fff}.sdrill b{font-size:16.5px;font-weight:800}
+.snote{font-size:14px;line-height:1.55;min-height:44px;margin-top:10px;font-weight:500}
+#stickSteps .btn.on{background:var(--ink);color:#fff}
+nav{gap:20px}
 .hide{display:none!important}
 #share{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:30;display:flex;align-items:flex-end;justify-content:center}
 #shareSheet{background:#fff;width:100%;max-width:480px;max-height:95vh;overflow:auto;border-radius:26px 26px 0 0;padding:10px 20px calc(24px + env(safe-area-inset-bottom))}
@@ -166,7 +170,7 @@ textarea:focus{outline:none;border-color:var(--ink);background:#fff}
  <div class="top"><div class="logo">COACH NOTE<i>BETA</i></div></div>
  <div class="beta hide" id="authBox"><span id="authMsg"></span><button class="authbtn" id="authBtn">카카오로 시작하기</button></div>
  <div class="beta" id="betaBox"><span>베타 기간이라 <b>PRO 기능도 모두 무료</b>로 열어 뒀어요.</span><label><input type="checkbox" id="freeMode"> 무료 회원 화면으로 보기</label></div>
- <nav><button data-tab="plan" class="on">훈련 짜기</button><button data-tab="fb">훈련 피드백</button></nav>
+ <nav><button data-tab="plan" class="on">팀 훈련</button><button data-tab="solo">개인 훈련</button><button data-tab="fb">훈련 피드백</button></nav>
 <section id="plan">
  <div id="wiz">
   <div class="wh"><button class="iconb" id="back">←</button><div class="prog"><i id="progbar"></i></div><span id="stepn"></span></div>
@@ -225,6 +229,21 @@ textarea:focus{outline:none;border-color:var(--ink);background:#fff}
   <div id="sList"></div>
   <div class="moreW"><div class="eyebrow" style="margin-top:28px">MORE DRILLS</div><h2 style="margin-top:6px">이 스타일에 어울리는<br>다른 훈련도 있어요</h2><p class="sm mut" style="margin:0 0 6px">눌러서 애니메이션을 보고, 마음에 들면 세션에 바로 넣을 수 있어요.</p><div id="more"></div></div>
   <a class="gamelink" href="https://kleague-manager-delta.vercel.app/" target="_blank" rel="noopener"><span class="eyebrow" style="color:rgba(255,255,255,.55)">PLAY</span><b>이 전술로 직접 팀을 이끌어 볼까요?</b><em id="gameTac">K리그 감독에서 유럽 최정상 감독되기 — 무료 축구 감독 게임</em><i>게임 하러 가기 →</i></a>
+ </div>
+</section>
+<section id="solo" class="hide">
+ <div class="q"><div class="eyebrow">개인 훈련</div><h1>무엇을<br>늘리고 싶나요?</h1><p>집이나 운동장에서 혼자 할 수 있는 훈련을 골라 드려요.</p></div>
+ <div id="soloTopics"></div>
+ <div class="sec">지금 실력은요?</div><div class="chips" id="soloLv" style="margin-top:8px"></div>
+ <div id="soloOut" class="hide">
+  <div class="hero" style="margin-top:22px"><div class="eyebrow">SOLO TRAINING</div><h2 id="soloTitle"></h2><div id="soloWhy" style="font-size:13.5px;color:rgba(255,255,255,.65);line-height:1.65"></div></div>
+  <div class="card"><div class="eyebrow" style="margin-bottom:4px">기본 동작</div><h3 id="techName" style="margin-bottom:8px"></h3>
+   <div class="board" style="background:#fff;border:1px solid var(--line)"><svg id="stick" viewBox="40 30 310 160"></svg></div>
+   <div class="ctrl"><button class="btn sm" id="stickPlay">⏸ 멈춤</button><div id="stickSteps" style="display:flex;gap:6px"></div><div class="note" id="stickCap"></div></div>
+   <div class="legend"><span class="lg"><i style="background:#e5484d"></i>디딤발</span><span class="lg"><i style="background:#0a0a0a"></i>차는 발 · 몸</span></div></div>
+  <div class="sec" style="margin-top:26px">혼자 하는 훈련 3가지</div>
+  <div id="soloList"></div>
+  <div class="xs mut" style="text-align:center;margin:12px 0">훈련 사이 1분씩 쉬고, 물을 꼭 챙겨요.</div>
  </div>
 </section>
  <section id="fb" class="hide">
@@ -811,6 +830,7 @@ function pitch(svg,o){o=o||{};svg.innerHTML='';const id='m'+(++mid);
  if(o.tbox){mk('rect',{x:28,y:2,width:44,height:14,fill:'none',stroke:'rgba(255,255,255,.4)','stroke-width':.4},svg);mk('rect',{x:40,y:2,width:20,height:6,fill:'none',stroke:'rgba(255,255,255,.4)','stroke-width':.4},svg)}
  if(o.box){mk('rect',{x:28,y:50,width:44,height:14,...L},svg);mk('rect',{x:40,y:58,width:20,height:6,...L},svg)}
  (o.lines||[]).forEach(([a,b,c,d])=>mk('line',{x1:a,y1:b,x2:c,y2:d,stroke:'rgba(255,255,255,.5)','stroke-width':.35,'stroke-dasharray':'1.4 1'},svg));
+ (o.walls||[]).forEach(([a,b,c,d])=>mk('line',{x1:a,y1:b,x2:c,y2:d,stroke:'#e9e9ec','stroke-width':1.6,'stroke-linecap':'round'},svg));
  (o.goals||[]).forEach(([x,y,w,h])=>mk('rect',{x,y,width:w,height:h,fill:'rgba(255,255,255,.85)'},svg));
  (o.cones||[]).forEach(([x,y])=>mk('path',{d:`M${x} ${y-1.8}L${x+1.6} ${y+1}L${x-1.6} ${y+1}Z`,fill:'#d4d4d8',opacity:.9},svg));
  const d=mk('defs',{},svg);[['p','#fff'],['r','#fff']].forEach(([k,c])=>{const m=mk('marker',{id:id+k,viewBox:'0 0 10 10',refX:8,refY:5,markerWidth:4,markerHeight:4,orient:'auto-start-reverse'},d);mk('path',{d:'M0 0L10 5L0 10z',fill:c},m)});
@@ -1031,7 +1051,7 @@ let isPro=false;try{isPro=localStorage.getItem('coach_pro')==='1'}catch(e){}
 let previewFree=false;
 const LIM={swap:3,fb:2};
 function cnt(k,period){const d=new Date(),key=`coach_${k}_${period==='day'?d.toDateString():d.getFullYear()+'-'+d.getMonth()}`;let n=0;try{n=+localStorage.getItem(key)||0}catch(e){}return{n,inc(){try{localStorage.setItem(key,n+1)}catch(e){}}}}
-const PAYMSG={style:'이 스타일은 PRO에서 쓸 수 있어요',time:'1시간 30분·2시간 세션은 PRO에서 쓸 수 있어요',swap:'무료는 하루 3번까지 다른 훈련으로 바꿀 수 있어요',share:'학부모 공유 카드는 PRO에서 쓸 수 있어요',fb:'무료는 한 달 2번까지 피드백을 받을 수 있어요'};
+const PAYMSG={style:'이 스타일은 PRO에서 쓸 수 있어요',time:'1시간 30분·2시간 세션은 PRO에서 쓸 수 있어요',swap:'무료는 하루 3번까지 다른 훈련으로 바꿀 수 있어요',share:'학부모 공유 카드는 PRO에서 쓸 수 있어요',fb:'무료는 한 달 2번까지 피드백을 받을 수 있어요',solo:'패스 외의 개인 훈련 주제는 PRO에서 쓸 수 있어요'};
 function need(f){const free=previewFree||(!BETA&&!isPro);if(!free){if(f==='style'&&typeof PRO_LOADED!=='undefined'&&!PRO_LOADED){toast('PRO 훈련 정보를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요');return false}return true}
  if(f==='swap'||f==='fb'){const c=cnt(f,f==='swap'?'day':'month');if(c.n<LIM[f]){c.inc();return true}}
  openPay(f);return false}
@@ -1041,6 +1061,123 @@ $('#pay').onclick=e=>{if(e.target.id==='pay')$('#payClose').onclick()};
 $('#payTrial').onclick=()=>{if(typeof SB_ON!=='undefined'&&SB_ON&&!user){login();return}toast('결제 연결은 준비 중이에요. 조금만 기다려 주세요');$('#payClose').onclick()};
 $('#freeMode').onchange=e=>{previewFree=e.target.checked;if(previewFree){if(dur!==60){dur=60;over=false}PH.forEach(([g])=>{if(pick[g]&&!FREE_ST.includes(pick[g]))pick[g]=null});if(!anyPick())pick.att='pos';renderPick()}toast(previewFree?'무료 회원 화면으로 보는 중이에요':'베타(전체 무료) 화면으로 돌아왔어요')};
 if(!BETA){dur=60;over=false;renderPick()}
+
+/* 개인 훈련 */
+const STK={
+ pass:{t:'발 안쪽 패스',K:[
+ {hip:[150,120],neck:[150,72],head:[150,56],pk:[147,150],pf:[145,180],kk:[158,150],kf:[160,180],hl:[136,104],hr:[164,104],ball:[232,171],c:'공 뒤에서 한두 걸음 떨어져 서요. 고개는 공을 봐요.'},
+ {hip:[204,122],neck:[199,73],head:[197,57],pk:[212,152],pf:[218,180],kk:[192,150],kf:[168,158],hl:[184,100],hr:[224,94],ball:[232,171],c:'디딤발은 공 옆 한 뼘 거리, 발끝은 패스할 방향으로.'},
+ {hip:[210,122],neck:[206,73],head:[203,57],pk:[212,152],pf:[218,180],kk:[218,152],kf:[224,173],hl:[188,100],hr:[230,97],ball:[232,171],c:'발목을 단단히 고정하고, 발 안쪽(복숭아뼈 아래)으로 공 가운데를 밀어요.'},
+ {hip:[216,122],neck:[213,73],head:[211,57],pk:[213,152],pf:[218,180],kk:[232,148],kf:[250,164],hl:[192,98],hr:[236,99],ball:[330,171],c:'차고 나서 다리가 패스 방향으로 쭉 따라가요.'}]},
+ touch:{t:'발 안쪽 첫 터치',K:[
+ {hip:[180,120],neck:[180,72],head:[180,56],pk:[175,150],pf:[172,180],kk:[186,150],kf:[188,180],hl:[166,104],hr:[194,104],ball:[340,171],c:'공이 오기 전에 어깨 너머로 주변을 한 번 봐요.'},
+ {hip:[182,121],neck:[183,73],head:[184,57],pk:[176,151],pf:[172,180],kk:[198,148],kf:[212,166],hl:[166,100],hr:[202,100],ball:[262,171],c:'받는 발을 살짝 들어 공 쪽으로 마중 나가요.'},
+ {hip:[180,121],neck:[180,73],head:[181,57],pk:[176,151],pf:[172,180],kk:[192,150],kf:[203,170],hl:[166,100],hr:[198,100],ball:[212,172],c:'닿는 순간 발을 살짝 뒤로 빼서 공의 힘을 죽여요(쿠션).'},
+ {hip:[196,121],neck:[198,73],head:[200,57],pk:[188,151],pf:[184,180],kk:[206,150],kf:[212,180],hl:[182,100],hr:[214,100],ball:[238,171],c:'첫 터치는 다음 동작 방향으로, 한 걸음 앞에 두기.'}]},
+ drib:{t:'발등 드리블',K:[
+ {hip:[80,120],neck:[82,72],head:[84,56],pk:[76,150],pf:[72,180],kk:[88,150],kf:[90,180],hl:[68,100],hr:[96,100],ball:[112,171],c:'고개는 들고, 공은 발 앞 한 걸음 안에 둬요.'},
+ {hip:[110,121],neck:[113,73],head:[115,57],pk:[104,151],pf:[100,180],kk:[118,150],kf:[124,172],hl:[98,98],hr:[126,102],ball:[128,171],c:'발등(신발끈 부분)으로 공을 살짝 밀어요.'},
+ {hip:[142,120],neck:[145,72],head:[147,56],pk:[150,150],pf:[154,180],kk:[134,148],kf:[122,164],hl:[132,102],hr:[156,98],ball:[172,171],c:'한 번 밀고 두 걸음. 공과의 거리를 일정하게.'},
+ {hip:[172,121],neck:[175,73],head:[177,57],pk:[166,151],pf:[162,180],kk:[180,150],kf:[186,172],hl:[160,98],hr:[188,102],ball:[216,171],c:'터치는 작게 자주, 서너 걸음마다 한 번씩 시선을 들어요.'}]},
+ shot:{t:'발등 슈팅',K:[
+ {hip:[130,120],neck:[130,72],head:[130,56],pk:[127,150],pf:[125,180],kk:[136,150],kf:[138,180],hl:[116,104],hr:[144,104],ball:[232,171],c:'공 뒤 대각선에서 서너 걸음 떨어져 접근해요.'},
+ {hip:[203,121],neck:[199,73],head:[198,57],pk:[212,152],pf:[218,180],kk:[188,140],kf:[164,138],hl:[178,92],hr:[234,88],ball:[232,171],c:'디딤발은 공 옆, 차는 다리는 무릎을 크게 뒤로 접어요.'},
+ {hip:[210,122],neck:[214,76],head:[217,60],pk:[212,152],pf:[218,180],kk:[221,150],kf:[229,172],hl:[188,96],hr:[238,94],ball:[232,171],c:'발등으로, 발끝은 아래로 쭉 펴고 무릎이 공 위에 오게.'},
+ {hip:[220,121],neck:[224,74],head:[227,58],pk:[214,152],pf:[218,180],kk:[242,134],kf:[264,140],hl:[194,96],hr:[244,92],ball:[340,140],c:'차는 발로 착지하듯 끝까지 따라가요. 몸이 뒤로 젖혀지면 공이 떠요.'}]}};
+function Stick(svg,cap){this.svg=svg;this.cap=cap;const m=(t,a,p)=>mk(t,a,p||svg);svg.innerHTML='';
+ m('line',{x1:10,y1:181,x2:350,y2:181,stroke:'#d1d1d6','stroke-width':1});
+ const g=m('g',{stroke:'#0a0a0a','stroke-width':4,'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'});
+ this.e={torso:m('line',{},g),aL:m('line',{},g),aR:m('line',{},g),lp:m('polyline',{stroke:'#e5484d'},g),lk:m('polyline',{stroke:'#0a0a0a'},g)};
+ this.e.head=m('circle',{r:12,fill:'#fff',stroke:'#0a0a0a','stroke-width':4});this.e.ball=m('circle',{r:9,fill:'#fff',stroke:'#0a0a0a','stroke-width':2.2});this.i=0}
+Stick.prototype.draw=function(a,b,t){const L=(x,y)=>x+(y-x)*t,P=k=>[L(a[k][0],b[k][0]),L(a[k][1],b[k][1])],e=this.e,ln=(el,p,q)=>{el.setAttribute('x1',p[0]);el.setAttribute('y1',p[1]);el.setAttribute('x2',q[0]);el.setAttribute('y2',q[1])};
+ const hip=P('hip'),nk=P('neck'),hd=P('head'),bl=P('ball');ln(e.torso,hip,nk);ln(e.aL,nk,P('hl'));ln(e.aR,nk,P('hr'));
+ e.lp.setAttribute('points',[hip,P('pk'),P('pf')].map(p=>p.join(',')).join(' '));e.lk.setAttribute('points',[hip,P('kk'),P('kf')].map(p=>p.join(',')).join(' '));
+ e.head.setAttribute('cx',hd[0]);e.head.setAttribute('cy',hd[1]);e.ball.setAttribute('cx',bl[0]);e.ball.setAttribute('cy',bl[1])};
+Stick.prototype.go=function(K,to,anim){cancelAnimationFrame(this.raf);const from=K[this.i]||K[0],dst=K[to];this.i=to;this.cap.textContent=`${to+1}. ${dst.c}`;this.onstep&&this.onstep(to);
+ if(!anim){this.draw(dst,dst,1);return}const d=800/SPEED,t0=performance.now(),f=n=>{const k=Math.min(1,(n-t0)/d),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;this.draw(from,dst,e);if(k<1)this.raf=requestAnimationFrame(f)};this.raf=requestAnimationFrame(f)};
+const WALL=[[30,4,70,4]];
+const SOLO={
+ pass:{n:'패스',d:'정확하고 강한 패스, 양발 모두',tech:'pass',why:'패스는 디딤발 위치와 발목 고정이 전부라고 해도 될 만큼 기본이 중요해요. 벽 하나만 있으면 혼자서도 수백 번 반복할 수 있어요.',
+  drills:[
+  {n:'벽 패스 양발',one:'오른발·왼발 번갈아 정확하게',r:{b:'양발 각 20번 × 2세트',m:'양발 각 30번 × 3세트 (2터치)',a:'원터치 50번 × 3세트'},opt:{walls:WALL},
+   pts:['디딤발은 공 옆 한 뼘, 발끝은 벽 쪽','발목을 L자로 단단히','받기 전에 몸을 반쯤 열어 두기'],
+   P:[{id:'me',t:'a',x:50,y:44,l:'나'}],
+   F:[{b:'me',n:'벽에서 5m 떨어져 서요.'},{b:[50,7],ar:[['me',[50,7],'p']],n:'오른발 안쪽으로 벽에 패스.'},{b:'me',m:{me:[46,44]},n:'돌아온 공을 왼발 쪽으로 받아요.'},{b:[46,7],ar:[['me',[46,7],'p']],n:'이번엔 왼발로 패스. 양발을 번갈아요.'},{b:'me',m:{me:[52,44]},n:'익숙해지면 받자마자 바로 차는 원터치로.'}]},
+  {n:'콘 문 통과 패스',one:'좁은 문 사이로 정확도 올리기',r:{b:'거리 5m · 10번 × 2세트',m:'거리 8m · 10번 × 3세트, 성공 수 기록',a:'거리 10m · 양발 각 15번, 8개 이상 목표'},opt:{walls:[[20,3,80,3]],cones:[[45,12],[55,12]]},
+   pts:['차기 전에 문을 한 번 보고, 차는 순간엔 공을 보기','세게보다 정확하게 먼저','성공 수를 기록하면 실력이 눈에 보여요'],
+   P:[{id:'me',t:'a',x:50,y:52,l:'나'}],
+   F:[{b:'me',n:'벽 앞에 콘 두 개로 1m 문을 만들어요.'},{b:[50,5],ar:[['me',[50,5],'p']],n:'문 사이로 정확하게 통과!'},{b:'me',m:{me:[32,50]},ar:[['me','me*','r']],n:'공을 받아 옆으로 옮겨 각도를 바꿔요.'},{b:[49,5],ar:[['me',[49,5],'p']],n:'비스듬한 각도에서도 문 통과. 10번 중 몇 번?'}]},
+  {n:'받고 돌아서 패스',one:'받는 방향 바꾸며 연결',r:{b:'좌우 각 10번',m:'좌우 각 15번 × 2세트',a:'좌우 각 20번, 원터치로 방향 전환'},opt:{walls:WALL,cones:[[24,42],[76,42]]},
+   pts:['공이 오기 전에 어느 쪽으로 돌지 정하기','첫 터치로 콘 쪽 방향을 만들기','두 번째 터치로 바로 패스'],
+   P:[{id:'me',t:'a',x:50,y:42,l:'나'}],
+   F:[{b:'me',n:'양옆 콘 사이, 벽 앞에 서요.'},{b:[50,7],ar:[['me',[50,7],'p']],n:'벽에 패스.'},{b:'me',m:{me:[30,42]},ar:[['me','me*','r']],n:'돌아온 공을 첫 터치로 왼쪽 콘 쪽으로 몰아요.'},{b:[38,7],ar:[['me',[38,7],'p']],n:'거기서 바로 벽에 패스.'},{b:'me',m:{me:[70,42]},ar:[['me','me*','r']],n:'이번엔 오른쪽으로. 좌우 번갈아요.'}]}]},
+ touch:{n:'첫 터치',d:'공을 원하는 곳에 한 번에 두기',tech:'touch',why:'첫 터치가 좋으면 다음 동작이 한 박자 빨라져요. 받는 순간의 쿠션과 첫 터치 방향을 따로 연습해요.',
+  drills:[
+  {n:'첫 터치 옆으로 두기',one:'받으면서 콘 쪽으로 방향 만들기',r:{b:'좌우 각 10번',m:'좌우 각 20번',a:'좌우 각 20번 + 받기 전 어깨 체크'},opt:{walls:WALL,cones:[[30,44],[70,44]]},
+   pts:['받는 발 안쪽 각도로 공 방향 정하기','공이 발에 붙지 않고 한 걸음 앞에','받기 직전 어깨 너머 보기'],
+   P:[{id:'me',t:'a',x:50,y:44,l:'나'}],
+   F:[{b:'me',n:'벽에서 5m, 양옆에 콘.'},{b:[50,7],ar:[['me',[50,7],'p']],n:'벽에 패스.'},{b:[60,44],m:{me:[50,44]},n:'첫 터치 한 번에 오른쪽 콘 쪽으로 공을 둬요.'},{b:'me',m:{me:[58,44]},ar:[['me','me*','r']],n:'따라가서 다시 패스. 이번엔 왼쪽으로.'}]},
+  {n:'돌아서 받기',one:'등지고 받고 앞으로 돌기',r:{b:'10번',m:'15번 × 2세트',a:'20번, 원터치 턴'},opt:{walls:WALL,cones:[[44,60],[56,60]]},
+   pts:['몸을 반쯤 열고 뒷발(먼 발)로 받기','받으면서 돌아 앞을 보기','뒤 콘 문을 드리블로 통과'],
+   P:[{id:'me',t:'a',x:50,y:30,l:'나'}],
+   F:[{b:'me',n:'벽을 보고 서요. 뒤에 콘 문이 있어요.'},{b:[50,7],ar:[['me',[50,7],'p']],n:'벽에 패스.'},{b:'me',m:{me:[50,34]},n:'몸을 반쯤 열고 먼 발로 받으면서 돌아요.'},{b:'me',m:{me:[50,62]},ar:[['me','me*','r']],n:'앞을 보고 콘 문을 드리블로 통과!'}]},
+  {n:'공중볼 받기',one:'떠 있는 공을 발밑에',r:{b:'손으로 던져 10번',m:'던져서 발등·허벅지 각 10번',a:'벽에 띄워 차고 받기 20번'},opt:{cones:[[40,50],[60,50]]},
+   pts:['공이 떨어지는 지점에 먼저 가 있기','닿는 순간 발을 살짝 내려 쿠션','받은 공은 바로 다음 방향으로'],
+   P:[{id:'me',t:'a',x:50,y:40,l:'나'}],
+   F:[{b:'me',n:'공을 손으로 위로 던져요.'},{b:[50,24],n:'공이 떠 있는 동안 떨어질 자리를 봐요.'},{b:'me',n:'발등이나 허벅지로 쿠션을 줘서 받아요.'},{b:'me',m:{me:[50,52]},ar:[['me','me*','r']],n:'받자마자 콘 사이로 바로 이어서 나가요.'}]}]},
+ drib:{n:'드리블',d:'공과 가까이, 고개 들고',tech:'drib',why:'드리블은 많이 만질수록 늘어요. 콘 몇 개면 좁은 공간에서도 충분하고, 고개를 드는 습관까지 같이 잡아요.',
+  drills:[
+  {n:'콘 지그재그',one:'작은 터치로 콘 사이 빠져나가기',r:{b:'콘 6개 · 오른발만 5번 왕복',m:'양발 번갈아 5번 왕복',a:'발 바깥쪽만 + 시간 재기'},opt:{cones:[[50,12],[50,21],[50,30],[50,39],[50,48]]},
+   pts:['터치는 작게, 공은 발에서 한 걸음 안','콘을 지날 때마다 시선 한 번 들기','속도보다 공을 안 놓치는 게 먼저'],
+   P:[{id:'me',t:'a',x:50,y:60,l:'나'}],
+   F:[{b:'me',n:'콘 5개를 한 줄로, 간격 1m.'},{b:'me',m:{me:[42,48]},ar:[['me','me*','r']],n:'첫 콘을 왼쪽으로.'},{b:'me',m:{me:[58,39]},ar:[['me','me*','r']],n:'다음 콘은 오른쪽으로.'},{b:'me',m:{me:[42,30]},ar:[['me','me*','r']],n:'좌우를 번갈아요.'},{b:'me',m:{me:[58,21]},ar:[['me','me*','r']],n:'작은 터치를 유지하면서'},{b:'me',m:{me:[50,6]},ar:[['me','me*','r']],n:'끝까지! 돌아올 땐 반대 발로.'}]},
+  {n:'사각형 방향 전환',one:'코너에서 급하게 꺾기',r:{b:'한 바퀴 × 4',m:'두 바퀴 × 4, 매 코너 다른 기술',a:'시간 재기 + 코너마다 발바닥 턴'},opt:{cones:[[30,14],[70,14],[70,52],[30,52]]},
+   pts:['코너 직전에 속도를 줄이기','발바닥·발 바깥쪽으로 꺾기','꺾은 뒤 두 걸음은 빠르게'],
+   P:[{id:'me',t:'a',x:30,y:56,l:'나'}],
+   F:[{b:'me',n:'콘 4개로 사각형(5m).'},{b:'me',m:{me:[70,56]},ar:[['me','me*','r']],n:'오른쪽 코너까지 드리블.'},{b:'me',m:{me:[74,14]},ar:[['me','me*','r']],n:'코너에서 확 꺾어 위로.'},{b:'me',m:{me:[30,10]},ar:[['me','me*','r']],n:'다시 꺾어 왼쪽으로.'},{b:'me',m:{me:[26,52]},ar:[['me','me*','r']],n:'한 바퀴 완성. 반대 방향으로도.'}]},
+  {n:'달리다 멈추기',one:'빠르게 가다 발바닥으로 정지',r:{b:'10m × 6번',m:'15m × 8번',a:'15m × 10번 + 멈춘 뒤 반대로 턴'},opt:{lines:[[30,58,70,58],[30,10,70,10]],cones:[[50,34]]},
+   pts:['멈출 때 발바닥을 공 위에 살짝','멈추기 전에 몸을 낮추기','멈추자마자 다시 출발할 준비'],
+   P:[{id:'me',t:'a',x:50,y:62,l:'나'}],
+   F:[{b:'me',n:'출발선에서 시작해요.'},{b:'me',m:{me:[50,36]},ar:[['me','me*','r']],n:'빠르게 드리블!'},{b:'me',m:{me:[50,35]},n:'가운데 콘에서 발바닥으로 딱 멈춰요.'},{b:'me',m:{me:[50,12]},ar:[['me','me*','r']],n:'다시 폭발적으로 출발해 끝선까지.'}]}]},
+ shot:{n:'슈팅',d:'정확하게, 그다음 강하게',tech:'shot',why:'슈팅은 힘보다 디딤발 위치와 몸이 공 위에 있는지가 먼저예요. 구석을 노리는 정확도를 먼저 잡고 힘을 올려요.',
+  drills:[
+  {n:'구석 노리기',one:'골대 양쪽 구석에 정확하게',r:{b:'11m 앞에서 10번',m:'양발 각 10번, 구석 맞힌 수 기록',a:'양발 각 15번 + 낮게/높게'},opt:{goals:[[38,1.5,24,2]],tbox:1,cones:[[40,5],[60,5]]},
+   pts:['차기 전 구석을 보고, 차는 순간엔 공을 보기','무릎이 공 위에 오게(공이 뜨지 않게)','힘은 70%부터'],
+   P:[{id:'me',t:'a',x:50,y:38,l:'나'}],
+   F:[{b:'me',n:'골대 앞 11m. 구석에 콘을 놔둬요.'},{b:[41,2.6],ar:[['me',[41,3],'p']],n:'왼쪽 구석으로 낮게!'},{b:'me',m:{me:[50,38]},n:'공을 다시 가져와요.'},{b:[59,2.6],ar:[['me',[59,3],'p']],n:'이번엔 오른쪽 구석.'}]},
+  {n:'드리블 후 슈팅',one:'콘 돌아서 바로 마무리',r:{b:'좌우 각 5번',m:'좌우 각 8번',a:'좌우 각 10번, 3터치 안에 슛'},opt:{goals:[[38,1.5,24,2]],tbox:1,cones:[[50,34]]},
+   pts:['콘을 돌 때 공을 몸 가까이','돌고 나서 첫 터치는 슛하기 좋은 곳에','골키퍼 반대쪽 구석을 노리기'],
+   P:[{id:'me',t:'a',x:50,y:60,l:'나'}],
+   F:[{b:'me',n:'콘을 향해 드리블해요.'},{b:'me',m:{me:[44,38]},ar:[['me','me*','r']],n:'콘 앞에서 왼쪽으로 돌아'},{b:'me',m:{me:[58,26]},ar:[['me','me*','r']],n:'오른쪽 앞으로 빠져나와요.'},{b:[42,2.6],ar:[['me',[42,3],'p']],n:'반대쪽 구석으로 슛!'}]},
+  {n:'벽 맞고 원터치 슛',one:'돌아오는 공을 바로 차기',r:{b:'10번 (2터치 허용)',m:'원터치 10번 × 2세트',a:'원터치 양발 각 10번'},opt:{goals:[[38,1.5,24,2]],tbox:1,walls:[[5,22,5,52]]},
+   pts:['공이 오는 방향으로 몸을 미리 틀어두기','디딤발을 빨리 딛기','발등을 단단히 펴고 짧게 끊어 차기'],
+   P:[{id:'me',t:'a',x:40,y:36,l:'나'}],
+   F:[{b:'me',n:'옆에 벽, 앞에 골대.'},{b:[7,36],ar:[['me',[7,36],'p']],n:'옆 벽에 패스해요.'},{b:'me',m:{me:[36,30]},n:'돌아오는 공 쪽으로 몸을 틀어'},{b:[56,2.6],ar:[['me',[56,3],'p']],n:'원터치로 바로 슛!'}]}]}};
+const LV=[['b','처음 해요'],['m','조금 해 봤어요'],['a','잘하고 싶어요']];
+let sTopic=null,sLv='m',SB=null,stTimer=null,stK=null,dB=[],dT=[];
+function renderSolo(){
+ $('#soloTopics').innerHTML=Object.entries(SOLO).map(([k,s])=>row(sTopic===k,`data-st="${k}"`,esc(s.n)+(k==='pass'?'':PROTAG),'',esc(s.d))).join('');
+ $('#soloLv').innerHTML=LV.map(([k,t])=>`<button class="chip ${sLv===k?'on':''}" data-lv="${k}">${t}</button>`).join('');
+ document.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const k=b.dataset.st;if(k!=='pass'&&!need('solo'))return;sTopic=k;renderSolo();showSolo()});
+ document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{sLv=b.dataset.lv;renderSolo();if(sTopic)showSolo(true)})}
+function stopSolo(){clearTimeout(stTimer);dT.forEach(clearInterval);dT=[]}
+function showSolo(keep){const s=SOLO[sTopic];if(!s)return;stopSolo();$('#soloOut').classList.remove('hide');
+ $('#soloTitle').textContent=`${s.n} 개인 훈련`;$('#soloWhy').textContent=s.why;
+ const T=STK[s.tech];$('#techName').textContent=T.t;stK=T.K;
+ SB=new Stick($('#stick'),$('#stickCap'));SB.onstep=i=>document.querySelectorAll('#stickSteps button').forEach(b=>b.classList.toggle('on',+b.dataset.k===i));
+ $('#stickSteps').innerHTML=T.K.map((_,i)=>`<button class="btn sm ghost" data-k="${i}">${i+1}</button>`).join('');
+ document.querySelectorAll('#stickSteps button').forEach(b=>b.onclick=()=>{clearTimeout(stTimer);$('#stickPlay').textContent='▶ 재생';SB.go(stK,+b.dataset.k,true)});
+ SB.i=0;SB.go(stK,0,false);stickLoop();
+ $('#soloList').innerHTML=s.drills.map((d,i)=>`<div class="sdrill"><div class="row"><span class="num">${i+1}</span><div style="flex:1;min-width:0"><b>${esc(d.n)}</b><div class="sm mut" style="margin-top:2px">${esc(d.one)}</div></div></div>
+  <div class="board" style="margin-top:12px"><svg id="sd${i}" viewBox="0 0 100 66"></svg></div><div class="snote" id="sn${i}"></div>
+  <div class="dset" style="margin-left:0">${esc(d.r[sLv])}</div>
+  <div style="margin-top:10px">${d.pts.map(p=>`<div class="pt"><i>✓</i><span>${esc(p)}</span></div>`).join('')}</div></div>`).join('');
+ dB=s.drills.map((d,i)=>{const B=new Board($('#sd'+i));B.setPlayers(d.P,d.opt);let f=0;B.frame(d.F[0]);$('#sn'+i).textContent=d.F[0].n;
+  dT.push(setInterval(()=>{f++;if(f>=d.F.length){f=0;B.setPlayers(d.P,d.opt)}B.frame(d.F[f]);$('#sn'+i).textContent=d.F[f].n},1900/SPEED));return B});
+ if(!keep)setTimeout(()=>$('#soloOut').scrollIntoView({behavior:'smooth',block:'start'}),60)}
+function stickLoop(){clearTimeout(stTimer);$('#stickPlay').textContent='⏸ 멈춤';stTimer=setTimeout(function nx(){const n=(SB.i+1)%stK.length;SB.go(stK,n,n!==0);stTimer=setTimeout(nx,(n===stK.length-1?2200:1700)/SPEED)},1500/SPEED)}
+$('#stickPlay').onclick=()=>{if($('#stickPlay').textContent.includes('멈춤')){clearTimeout(stTimer);$('#stickPlay').textContent='▶ 재생'}else stickLoop()};
+renderSolo();
 
 /* 로그인 · 선착순 PRO */
 const SB_URL=window.COACH_SB_URL||'',SB_KEY=window.COACH_SB_KEY||'';
@@ -1068,7 +1205,7 @@ if(SB_ON){sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',p
 $('#authBtn').onclick=login;
 authUI();
 
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['plan','fb'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.tab));window.scrollTo(0,0)});
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['plan','solo','fb'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.tab));if(b.dataset.tab!=='solo')stopSolo();else if(sTopic)showSolo(true);window.scrollTo(0,0)});
 renderPick();renderIssues();$('#report').value=ISSUES[0].r;
 })();
 </script>
