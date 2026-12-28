@@ -18,6 +18,8 @@
 <meta name="apple-mobile-web-app-title" content="COACH NOTE">
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="config.js"></script>
 <style>
 @import url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 :root{--bg:#fff;--ink:#0a0a0a;--sub:#6e6e73;--mut:#8e8e93;--line:#e9e9ec;--soft:#f5f5f7;--red:#e5484d;--card:#fff;--gold:#0a0a0a}
@@ -126,6 +128,7 @@ textarea:focus{outline:none;border-color:var(--ink);background:#fff}
 .protag{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;border:1px solid var(--ink);border-radius:6px;padding:1px 5px;margin-left:8px;vertical-align:2px}
 .opt.on .protag{border-color:var(--ink)}
 .beta{font-size:12.5px;color:var(--sub);background:var(--soft);border-radius:12px;padding:10px 12px;margin:6px 0 4px;line-height:1.5;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.authbtn{border:0;background:#FEE500;color:#191919;font-weight:800;font-size:13px;border-radius:10px;padding:8px 12px;cursor:pointer}
 .beta label{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--ink);cursor:pointer}.beta input{accent-color:#0a0a0a;width:16px;height:16px}
 #pay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:35;display:flex;align-items:flex-end;justify-content:center}
 #paySheet{background:#fff;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:10px 20px calc(26px + env(safe-area-inset-bottom))}
@@ -158,7 +161,8 @@ textarea:focus{outline:none;border-color:var(--ink);background:#fff}
 <body>
 <div class="app">
  <div class="top"><div class="logo">COACH NOTE<i>BETA</i></div></div>
- <div class="beta"><span>베타 기간이라 <b>PRO 기능도 모두 무료</b>로 열어 뒀어요.</span><label><input type="checkbox" id="freeMode"> 무료 회원 화면으로 보기</label></div>
+ <div class="beta hide" id="authBox"><span id="authMsg"></span><button class="authbtn" id="authBtn">카카오로 시작하기</button></div>
+ <div class="beta" id="betaBox"><span>베타 기간이라 <b>PRO 기능도 모두 무료</b>로 열어 뒀어요.</span><label><input type="checkbox" id="freeMode"> 무료 회원 화면으로 보기</label></div>
  <nav><button data-tab="plan" class="on">훈련 짜기</button><button data-tab="fb">훈련 피드백</button></nav>
 <section id="plan">
  <div id="wiz">
@@ -1030,7 +1034,7 @@ $('#fbShare').onclick=()=>{if(need('share'))openShare('fb')};$('#sesShare').oncl
 /* 무료 / PRO */
 const FREE_ST=['pos','direct','hp','zonal','counter','gegen'];
 const PROTAG='<em class="protag">PRO</em>';
-const BETA=true; // 베타 기간: PRO 기능 모두 무료로 열어 둠
+const BETA=!(window.COACH_SB_URL&&window.COACH_SB_KEY); // 서버 연결 전: 베타(전체 무료) / 연결 후: 선착순 10명만 PRO
 let isPro=false;try{isPro=localStorage.getItem('coach_pro')==='1'}catch(e){}
 let previewFree=false;
 const LIM={swap:3,fb:2};
@@ -1039,11 +1043,32 @@ const PAYMSG={style:'이 스타일은 PRO에서 쓸 수 있어요',time:'1시간
 function need(f){const free=previewFree||(!BETA&&!isPro);if(!free)return true;
  if(f==='swap'||f==='fb'){const c=cnt(f,f==='swap'?'day':'month');if(c.n<LIM[f]){c.inc();return true}}
  openPay(f);return false}
-function openPay(f){$('#payWhy').textContent=PAYMSG[f]||'PRO 기능이에요';$('#pay').classList.remove('hide');document.body.style.overflow='hidden'}
+function openPay(f){$('#payWhy').textContent=PAYMSG[f]||'PRO 기능이에요';$('#payTrial').textContent=(typeof SB_ON!=='undefined'&&SB_ON&&!user)?'카카오로 시작하고 선착순 자리 확인':'7일 무료로 써 보기';$('#pay').classList.remove('hide');document.body.style.overflow='hidden'}
 $('#payClose').onclick=()=>{$('#pay').classList.add('hide');document.body.style.overflow=''};
 $('#pay').onclick=e=>{if(e.target.id==='pay')$('#payClose').onclick()};
-$('#payTrial').onclick=()=>{toast('결제 연결은 준비 중이에요. 지금은 베타 기간이라 모두 무료예요');$('#payClose').onclick()};
+$('#payTrial').onclick=()=>{if(typeof SB_ON!=='undefined'&&SB_ON&&!user){login();return}toast('결제 연결은 준비 중이에요. 조금만 기다려 주세요');$('#payClose').onclick()};
 $('#freeMode').onchange=e=>{previewFree=e.target.checked;if(previewFree){if(dur!==60){dur=60;over=false}PH.forEach(([g])=>{if(pick[g]&&!FREE_ST.includes(pick[g]))pick[g]=null});if(!anyPick())pick.att='pos';renderPick()}toast(previewFree?'무료 회원 화면으로 보는 중이에요':'베타(전체 무료) 화면으로 돌아왔어요')};
+
+/* 로그인 · 선착순 PRO */
+const SB_URL=window.COACH_SB_URL||'',SB_KEY=window.COACH_SB_KEY||'';
+const SB_ON=!!(SB_URL&&SB_KEY&&window.supabase);
+let sb=null,user=null,seat=null;
+function authUI(){const el=$('#authBox');if(!el)return;
+ if(!SB_ON){el.classList.add('hide');return}
+ el.classList.remove('hide');$('#betaBox').classList.add('hide');
+ if(!user){$('#authMsg').innerHTML=`<b>오픈 이벤트</b> · 선착순 10명 <b>평생 PRO 무료</b><span id="seatLeft"></span>`;$('#authBtn').textContent='카카오로 시작하기';$('#authBtn').classList.remove('hide')}
+ else if(seat&&seat.pro){$('#authMsg').innerHTML=`<b>PRO 회원</b> · 오픈 이벤트 ${seat.seq}번째 코치님, 평생 무료예요`;$('#authBtn').classList.add('hide')}
+ else{$('#authMsg').innerHTML=`<b>무료 회원</b> · 선착순 이벤트가 마감됐어요`;$('#authBtn').classList.add('hide')}
+ seatsLeft()}
+async function seatsLeft(){if(!sb||user)return;try{const{data}=await sb.rpc('coach_seats_left');const s=$('#seatLeft');if(s)s.textContent=data>0?` · 남은 자리 ${data}/10`:' · 마감';}catch(e){}}
+async function claim(){try{const{data,error}=await sb.rpc('coach_claim_seat');if(error)throw error;seat=Array.isArray(data)?data[0]:data;isPro=!!(seat&&seat.pro);
+ if(seat&&!localStorage.getItem('coach_seen_'+seat.seq)){try{localStorage.setItem('coach_seen_'+seat.seq,'1')}catch(_){}toast(seat.pro?`축하해요! ${seat.seq}번째 코치님, 평생 PRO가 열렸어요`:'아쉽게도 선착순 10명이 마감됐어요. 무료로 계속 쓸 수 있어요')}}catch(e){toast('회원 정보를 불러오지 못했어요')}authUI()}
+async function login(){if(!sb)return;await sb.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:location.origin+location.pathname}})}
+if(SB_ON){sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true}});
+ sb.auth.getSession().then(({data})=>{user=data.session&&data.session.user;if(user)claim();else authUI()});
+ sb.auth.onAuthStateChange((ev,s)=>{const u=s&&s.user;if(u&&(!user||u.id!==user.id)){user=u;claim()}else if(!u&&user){user=null;seat=null;isPro=false;authUI()}})}
+$('#authBtn').onclick=login;
+authUI();
 
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['plan','fb'].forEach(id=>$('#'+id).classList.toggle('hide',id!==b.dataset.tab));window.scrollTo(0,0)});
 renderPick();renderIssues();$('#report').value=ISSUES[0].r;
