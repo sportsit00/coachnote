@@ -17,9 +17,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="COACH NOTE">
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
-<script src="config.js"></script>
+<script src="/vendor/html2canvas.min.js"></script>
+<script src="/vendor/supabase.js"></script>
+<script src="/config.js"></script>
 <style>
 @import url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css");
 :root{--bg:#fff;--ink:#0a0a0a;--sub:#6e6e73;--mut:#8e8e93;--line:#e9e9ec;--soft:#f5f5f7;--red:#e5484d;--card:#fff;--gold:#0a0a0a}
@@ -128,6 +128,8 @@ textarea:focus{outline:none;border-color:var(--ink);background:#fff}
 .protag{font-style:normal;font-size:10px;font-weight:800;letter-spacing:.06em;border:1px solid var(--ink);border-radius:6px;padding:1px 5px;margin-left:8px;vertical-align:2px}
 .opt.on .protag{border-color:var(--ink)}
 .beta{font-size:12.5px;color:var(--sub);background:var(--soft);border-radius:12px;padding:10px 12px;margin:6px 0 4px;line-height:1.5;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;justify-content:space-between}
+.acct{display:inline-block;margin-left:6px}.acct button{border:0;background:none;padding:0;font-size:12px;color:var(--mut);text-decoration:underline;cursor:pointer}
+.legal{text-align:center;font-size:12px;color:var(--mut);margin:34px 0 10px}.legal a{color:var(--mut)}
 .authbtn{border:0;background:#FEE500;color:#191919;font-weight:800;font-size:13px;border-radius:10px;padding:8px 12px;cursor:pointer}
 .beta label{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--ink);cursor:pointer}.beta input{accent-color:#0a0a0a;width:16px;height:16px}
 #pay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:35;display:flex;align-items:flex-end;justify-content:center}
@@ -254,6 +256,7 @@ textarea:focus{outline:none;border-color:var(--ink);background:#fff}
   </div>
  </section>
 
+<div class="legal"><a href="privacy.html" target="_blank" rel="noopener">개인정보처리방침</a> · <a href="terms.html" target="_blank" rel="noopener">이용약관</a> · made by ovwen</div>
 </div>
 <div id="modal" class="hide"><div id="sheet">
  <div class="grab"></div>
@@ -643,43 +646,31 @@ const GROUPS=[['att','공을 가졌을 때 · 공격'],['def','공이 없을 때
 const ST=[
  {id:'pos',g:'att',n:'점유형',ex:'바르셀로나 · 과르디올라',d:'짧은 패스로 공을 오래 가지고, 위치를 지켜 수적 우위를 만든 뒤 전진해요.',th:'공을 지키며 빈 곳 찾기',fo:['오픈 바디 · 스캔','삼각형 패스 길','수적 우위'],
   a:{e:['tri','r51','line31','mini44'],m:['sq','r42','pos','ssg6'],h:['r52','pos','build','ssg8'],u:['r52','build','zone3','ssg8']}},
- {id:'bu',g:'att',n:'빌드업 중심형',ex:'골키퍼부터 풀어 나오기',d:'골키퍼와 센터백부터 짧게 풀어 나오며, 상대 압박을 피해 앞으로 나가요.',th:'뒤에서부터 차분하게 풀기',fo:['넓게 서기','6번 보이는 곳','압박 피하기'],
-  a:{e:['tri','r51','build','mini44'],m:['sq','r42','build','ssg6'],h:['r52','build','bait','ssg6'],u:['r52','build','bait','zone3']}},
+ {id:'bu',g:'att',n:'빌드업 중심형',ex:'골키퍼부터 풀어 나오기',d:'골키퍼와 센터백부터 짧게 풀어 나오며, 상대 압박을 피해 앞으로 나가요.',th:'뒤에서부터 차분하게 풀기',fo:['넓게 서기','6번 보이는 곳','압박 피하기']},
  {id:'direct',g:'att',n:'직선형',ex:'적은 패스로 빠르게',d:'몇 번 안 되는 패스로 가장 앞쪽 선수에게 빠르게 보내 일찍 박스에 들어가요.',th:'앞을 먼저 보고 빠르게',fo:['앞 패스 먼저 보기','벽패스 후 침투','빠른 마무리'],
   a:{e:['tri','line31','fast3','mini44'],m:['sq','wallrun','fast3','counter5'],h:['wallrun','third','fast3','counter5'],u:['wallrun','zone3','fast3','counter5']}},
  {id:'long',g:'att',n:'롱볼형',ex:'타깃맨 · 세컨드볼',d:'키 큰 공격수에게 길게 보내고, 떨어진 두 번째 공을 먼저 따내요.',th:'길게 보내고 세컨드볼 잡기',fo:['정확한 롱패스','타깃맨 연계','세컨드볼 반응'],
-  eNote:'초등학생은 롱볼보다 짧은 패스·볼 다루기를 먼저 익히는 게 좋아서, 롱볼은 가볍게만 넣었어요.',
-  a:{e:['tri','line31','longsecond','mini44'],m:['sq','longsecond','wallrun','ssg6'],h:['sq','longsecond','wallrun','ssg8'],u:['longsecond','wallrun','cross','ssg8']}},
- {id:'wide',g:'att',n:'측면 · 크로스형',ex:'윙어와 풀백의 측면 공격',d:'윙어와 풀백이 측면을 넓게 쓰고, 크로스로 득점해요.',th:'측면을 넓게, 박스는 세 자리',fo:['오버래핑 2대1','크로스 타이밍','박스 세 자리'],
-  a:{e:['tri','line31','overlap','mini44'],m:['sq','overlap','cross','ssg8'],h:['r52','overlap','cross','ssg8'],u:['third','overlap','cross','ssg8']}},
- {id:'central',g:'att',n:'중앙 침투형',ex:'하프스페이스 · 콤비네이션',d:'중앙과 하프스페이스(측면과 중앙 사이)에서 짧은 콤비네이션으로 뚫어요.',th:'가운데로 짧게 뚫기',fo:['벽패스','제3자 움직임','하프스페이스'],
-  a:{e:['tri','r51','wallrun','mini44'],m:['r42','wallrun','third','ssg6'],h:['r52','third','zone3','ssg6'],u:['rotate','third','zone3','ssg6']}},
- {id:'total',g:'att',n:'토탈 풋볼',ex:'아약스 · 네덜란드',d:'선수들이 자리를 계속 바꾸며 모두가 공격과 수비를 같이 해요.',th:'누구나 어느 자리든',fo:['자리 바꾸기','빈 자리 채우기','공수 같이'],
-  a:{e:['tri','r51','rotate','mini44'],m:['sq','rotate','pos','ssg6'],h:['rotate','pos','zone3','ssg8'],u:['r52','rotate','zone3','ssg8']}},
+  eNote:'초등학생은 롱볼보다 짧은 패스·볼 다루기를 먼저 익히는 게 좋아서, 롱볼은 가볍게만 넣었어요.'},
+ {id:'wide',g:'att',n:'측면 · 크로스형',ex:'윙어와 풀백의 측면 공격',d:'윙어와 풀백이 측면을 넓게 쓰고, 크로스로 득점해요.',th:'측면을 넓게, 박스는 세 자리',fo:['오버래핑 2대1','크로스 타이밍','박스 세 자리']},
+ {id:'central',g:'att',n:'중앙 침투형',ex:'하프스페이스 · 콤비네이션',d:'중앙과 하프스페이스(측면과 중앙 사이)에서 짧은 콤비네이션으로 뚫어요.',th:'가운데로 짧게 뚫기',fo:['벽패스','제3자 움직임','하프스페이스']},
+ {id:'total',g:'att',n:'토탈 풋볼',ex:'아약스 · 네덜란드',d:'선수들이 자리를 계속 바꾸며 모두가 공격과 수비를 같이 해요.',th:'누구나 어느 자리든',fo:['자리 바꾸기','빈 자리 채우기','공수 같이']},
  {id:'hp',g:'def',n:'높은 압박',ex:'하이 프레스',d:'상대 진영 높은 곳부터 압박해 공을 빨리 뺏어요.',th:'높은 곳에서 몰아서 뺏기',fo:['압박 방향','패스 길 그림자','측면에 가두기'],
   a:{e:['tri','r51','press32','mini44'],m:['r42','cover','press32','ssg6'],h:['r52','cover','press32','ssg6'],u:['r52','press32','gegen6','ssg6']}},
- {id:'mid',g:'def',n:'미들 블록',ex:'하프라인 근처 두 줄',d:'하프라인 근처에 두 줄로 서서 가운데를 막고 기다려요.',th:'가운데를 닫고 기다리기',fo:['두 줄 간격','같이 이동','압박 신호'],
-  a:{e:['tri','cover','line31','mini44'],m:['r42','cover','slide','ssg6'],h:['duel','cover','slide','ssg8'],u:['cover','slide','regroup','ssg8']}},
+ {id:'mid',g:'def',n:'미들 블록',ex:'하프라인 근처 두 줄',d:'하프라인 근처에 두 줄로 서서 가운데를 막고 기다려요.',th:'가운데를 닫고 기다리기',fo:['두 줄 간격','같이 이동','압박 신호']},
  {id:'low',g:'def',n:'낮은 블록',ex:'텐백 · 시메오네',d:'우리 박스 가까이 내려가 촘촘하게 막고, 뺏으면 역습해요.',th:'박스 앞 잠그고 역습',fo:['박스 앞 가운데','블록 이동','뺏으면 바로 앞'],
-  eNote:'초등학생은 수비만 하는 시간이 길면 재미가 떨어져요. 1대1 수비 기본과 역습 점수 위주로 넣었어요.',
-  a:{e:['tri','duel','cover','mini44'],m:['duel','cover','lowblock','ssg6'],h:['cover','slide','lowblock','ssg8'],u:['slide','lowblock','fast3','ssg8']}},
- {id:'man',g:'def',n:'대인 방어',ex:'짝 따라가기',d:'각자 정해진 상대 한 명을 끝까지 따라가며 막아요.',th:'내 짝은 내가 책임',fo:['1대1 자세','짝과 골대 사이','끝까지 따라가기'],
-  a:{e:['tri','duel','mark','mini44'],m:['duel','mark','cover','ssg6'],h:['duel','mark','press32','ssg6'],u:['duel','mark','press32','ssg8']}},
+  eNote:'초등학생은 수비만 하는 시간이 길면 재미가 떨어져요. 1대1 수비 기본과 역습 점수 위주로 넣었어요.'},
+ {id:'man',g:'def',n:'대인 방어',ex:'짝 따라가기',d:'각자 정해진 상대 한 명을 끝까지 따라가며 막아요.',th:'내 짝은 내가 책임',fo:['1대1 자세','짝과 골대 사이','끝까지 따라가기']},
  {id:'zonal',g:'def',n:'지역 방어',ex:'구역 책임',d:'각자 맡은 구역을 지키고, 공 위치에 따라 다 같이 움직여요.',th:'구역 지키며 함께 이동',fo:['압박·커버·밸런스','슬라이드','간격 유지'],
   a:{e:['tri','cover','line31','mini44'],m:['cover','slide','duel','ssg6'],h:['cover','slide','lowblock','ssg8'],u:['slide','cover','regroup','ssg8']}},
  {id:'counter',g:'trA',n:'역습형',ex:'무리뉴 · 2016 레스터시티',d:'공을 뺏는 순간 상대가 비운 공간으로 수비가 정리되기 전에 빠르게 공격해요.',th:'뺏으면 5초 안에',fo:['첫 패스 앞으로','넓게 뛰기','빠른 마무리'],
   a:{e:['tri','line31','fast3','mini44'],m:['sq','fast3','counter5','ssg6'],h:['lowblock','fast3','counter5','ssg8'],u:['slide','lowblock','fast3','counter5']}},
  {id:'bait',g:'trA',n:'미끼형',ex:'압박 유도 후 뒷공간',d:'뒤에서 짧게 패스하며 상대 압박을 끌어낸 뒤, 비어 버린 뒷공간으로 한 번에 보내요.',th:'끌어내고 한 번에',fo:['참고 기다리기','신호 읽기','뒷공간 침투'],
-  eNote:'초등학생에게는 "기다렸다 길게"보다 빌드업 기본이 먼저라, 쉬운 빌드업 위주로 넣었어요.',
-  a:{e:['tri','r51','build','mini44'],m:['r42','build','bait','ssg6'],h:['r52','build','bait','counter5'],u:['build','bait','fast3','counter5']}},
+  eNote:'초등학생에게는 "기다렸다 길게"보다 빌드업 기본이 먼저라, 쉬운 빌드업 위주로 넣었어요.'},
  {id:'gegen',g:'trD',n:'게겐프레싱',ex:'클롭 · 도르트문트 · 리버풀',d:'공을 잃자마자 주변 선수들이 몰려들어 곧바로 되찾아요.',th:'잃으면 6초 안에 되찾기',fo:['잃은 선수 먼저','3명 동시 압박','되찾으면 바로 슛'],
   a:{e:['tri','r51','gegen6','mini44'],m:['r42','r52','gegen6','ssg6'],h:['r52','press32','gegen6','ssg6'],u:['r52','press32','gegen6','ssg8']}},
- {id:'regroup',g:'trD',n:'재정비형',ex:'빠른 대형 복귀',d:'공을 잃으면 무리하게 뺏으러 가지 않고, 수비 대형으로 빠르게 돌아가요.',th:'잃으면 공보다 아래로',fo:['5초 복귀','가운데 먼저','두 줄 만들기'],
-  a:{e:['tri','cover','regroup','mini44'],m:['cover','regroup','slide','ssg6'],h:['cover','slide','regroup','counter5'],u:['slide','regroup','lowblock','counter5']}},
- {id:'mixA',g:'mix',n:'점유 + 역압박',ex:'요즘 유럽 정상급 팀',d:'공은 점유형으로 가지고, 잃으면 곧바로 게겐프레싱으로 되찾아요.',th:'가지고, 잃으면 바로 되찾기',fo:['점유 위치','잃는 순간 압박','공수 간격 좁게'],
-  a:{e:['tri','r51','gegen6','mini44'],m:['sq','r42','pos','gegen6'],h:['r52','pos','gegen6','ssg8'],u:['r52','build','gegen6','ssg8']}},
- {id:'mixB',g:'mix',n:'압박 + 직선형',ex:'높은 압박 · 빠른 공격',d:'높은 곳에서 강하게 압박하고, 뺏으면 직선적으로 빠르게 공격해요.',th:'높이 뺏고 곧장 골문으로',fo:['압박 방향','뺏고 첫 패스','빠른 마무리'],
-  a:{e:['tri','press32','fast3','mini44'],m:['cover','press32','fast3','counter5'],h:['r52','press32','fast3','counter5'],u:['press32','gegen6','fast3','counter5']}}];
+ {id:'regroup',g:'trD',n:'재정비형',ex:'빠른 대형 복귀',d:'공을 잃으면 무리하게 뺏으러 가지 않고, 수비 대형으로 빠르게 돌아가요.',th:'잃으면 공보다 아래로',fo:['5초 복귀','가운데 먼저','두 줄 만들기']},
+ {id:'mixA',g:'mix',n:'점유 + 역압박',ex:'요즘 유럽 정상급 팀',d:'공은 점유형으로 가지고, 잃으면 곧바로 게겐프레싱으로 되찾아요.',th:'가지고, 잃으면 바로 되찾기',fo:['점유 위치','잃는 순간 압박','공수 간격 좁게']},
+ {id:'mixB',g:'mix',n:'압박 + 직선형',ex:'높은 압박 · 빠른 공격',d:'높은 곳에서 강하게 압박하고, 뺏으면 직선적으로 빠르게 공격해요.',th:'높이 뺏고 곧장 골문으로',fo:['압박 방향','뺏고 첫 패스','빠른 마무리']}];
 
 const PH=[['att','공격 · 공을 가졌을 때'],['def','수비 · 공이 없을 때'],['trA','공격 전환 · 공을 뺏은 직후'],['trD','수비 전환 · 공을 잃은 직후']];
 const PHN={att:'공격',def:'수비',trA:'공격 전환',trD:'수비 전환'};
@@ -881,7 +872,7 @@ const EXTRA={pos:['rotate','third','wallrun','sq'],bu:['bait','pos','r42','cover
  hp:['duel','mark','counter5','fast3'],mid:['press32','mark','lowblock','counter5'],low:['regroup','counter5','mark'],man:['cover','gegen6','r51','counter5'],zonal:['press32','duel','lowblock','mid'],
  counter:['wallrun','longsecond','regroup','line31'],bait:['longsecond','pos','fast3','wallrun'],gegen:['counter5','cover','duel','fast3'],regroup:['duel','fast3','mark','r51']};
 const HARD_E=['zone3','bait','ssg8','third','lowblock','slide','longsecond','r52','press32','gegen6','regroup','build','pos'];
-function pool(g){const s=ST.find(x=>x.id===pick[g]);if(!s)return[];const set=new Set(s.a[age]);
+function pool(g){const s=ST.find(x=>x.id===pick[g]);if(!s||!s.a)return[];const set=new Set(s.a[age]);
  ({e:['m'],m:['e','h'],h:['m','u'],u:['h']}[age]).forEach(a=>s.a[a].forEach(d=>set.add(d)));(EXTRA[s.id]||[]).forEach(d=>D[d]&&set.add(d));
  return [...set].filter(d=>age!=='e'||s.a.e.includes(d)||!HARD_E.includes(d))}
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
@@ -895,7 +886,7 @@ const gOf=d=>{for(const [g] of PH)if(pick[g]&&pool(g).includes(d))return g;retur
 function remix(){const used=new Set(SESSI.map(x=>x.d));
  for(let i=0;i<SESSI.length;i++){if(i===0&&Math.random()<.4)continue;const c=shuf(cands(i)).find(d=>!used.has(d));if(c){used.delete(SESSI[i].d);SESSI[i]={d:c,g:slotKind(i)==='main'?SESSI[i].g:gOf(c)};used.add(c)}}}
 function swapAt(i){const used=new Set(SESSI.map(x=>x.d)),p=cands(i),k=p.indexOf(SESSI[i].d),c=(k<0?p:[...p.slice(k+1),...p.slice(0,k)]).find(d=>!used.has(d));if(c){SESSI[i]={d:c,g:slotKind(i)==='main'?SESSI[i].g:gOf(c)};return true}return false}
-function curItems(){const N=dur>=120?6:dur>=90?5:4,L=g=>pick[g]?ST.find(x=>x.id===pick[g]).a[age]:null,out=[],has=d=>out.some(o=>o.d===d);
+function curItems(){PH.forEach(([g])=>{const x=pick[g]&&ST.find(y=>y.id===pick[g]);if(x&&!x.a)pick[g]=null});if(!anyPick())pick.att='pos';const N=dur>=120?6:dur>=90?5:4,L=g=>pick[g]?ST.find(x=>x.id===pick[g]).a[age]:null,out=[],has=d=>out.some(o=>o.d===d);
  const add=(d,g)=>{if(d&&!has(d))out.push({d,g})};const first=PH.map(([g])=>g).find(g=>pick[g]);
  add(L(first)[0],first);
  const core=[['att',2],['def',2],['trA',2],['trD',2],['att',1],['def',1],['trA',1],['trD',1]].filter(([g])=>pick[g]).map(([g,k])=>[L(g)[k],g]);
@@ -1040,7 +1031,7 @@ let previewFree=false;
 const LIM={swap:3,fb:2};
 function cnt(k,period){const d=new Date(),key=`coach_${k}_${period==='day'?d.toDateString():d.getFullYear()+'-'+d.getMonth()}`;let n=0;try{n=+localStorage.getItem(key)||0}catch(e){}return{n,inc(){try{localStorage.setItem(key,n+1)}catch(e){}}}}
 const PAYMSG={style:'이 스타일은 PRO에서 쓸 수 있어요',time:'1시간 30분·2시간 세션은 PRO에서 쓸 수 있어요',swap:'무료는 하루 3번까지 다른 훈련으로 바꿀 수 있어요',share:'학부모 공유 카드는 PRO에서 쓸 수 있어요',fb:'무료는 한 달 2번까지 피드백을 받을 수 있어요'};
-function need(f){const free=previewFree||(!BETA&&!isPro);if(!free)return true;
+function need(f){const free=previewFree||(!BETA&&!isPro);if(!free){if(f==='style'&&typeof PRO_LOADED!=='undefined'&&!PRO_LOADED){toast('PRO 훈련 정보를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요');return false}return true}
  if(f==='swap'||f==='fb'){const c=cnt(f,f==='swap'?'day':'month');if(c.n<LIM[f]){c.inc();return true}}
  openPay(f);return false}
 function openPay(f){$('#payWhy').textContent=PAYMSG[f]||'PRO 기능이에요';$('#payTrial').textContent=(typeof SB_ON!=='undefined'&&SB_ON&&!user)?'카카오로 시작하고 선착순 자리 확인':'7일 무료로 써 보기';$('#pay').classList.remove('hide');document.body.style.overflow='hidden'}
@@ -1048,23 +1039,29 @@ $('#payClose').onclick=()=>{$('#pay').classList.add('hide');document.body.style.
 $('#pay').onclick=e=>{if(e.target.id==='pay')$('#payClose').onclick()};
 $('#payTrial').onclick=()=>{if(typeof SB_ON!=='undefined'&&SB_ON&&!user){login();return}toast('결제 연결은 준비 중이에요. 조금만 기다려 주세요');$('#payClose').onclick()};
 $('#freeMode').onchange=e=>{previewFree=e.target.checked;if(previewFree){if(dur!==60){dur=60;over=false}PH.forEach(([g])=>{if(pick[g]&&!FREE_ST.includes(pick[g]))pick[g]=null});if(!anyPick())pick.att='pos';renderPick()}toast(previewFree?'무료 회원 화면으로 보는 중이에요':'베타(전체 무료) 화면으로 돌아왔어요')};
+if(!BETA){dur=60;over=false;renderPick()}
 
 /* 로그인 · 선착순 PRO */
 const SB_URL=window.COACH_SB_URL||'',SB_KEY=window.COACH_SB_KEY||'';
 const SB_ON=!!(SB_URL&&SB_KEY&&window.supabase);
 let sb=null,user=null,seat=null;
+const ACCT='<span class="acct"><button id="logout">로그아웃</button> · <button id="leave">탈퇴</button></span>';
+async function logout(){try{await sb.auth.signOut()}catch(e){}user=null;seat=null;isPro=false;authUI();toast('로그아웃했어요')}
+async function leave(){if(!confirm('COACH NOTE에서 탈퇴할까요?\n선착순 PRO 자리와 가입 기록이 지워지고 되돌릴 수 없어요.\n(레드핀 멤버스 등 같은 카카오 계정을 쓰는 다른 서비스 기록은 지워지지 않아요)'))return;try{const{error}=await sb.rpc('coach_leave');if(error)throw error;await sb.auth.signOut();user=null;seat=null;isPro=false;authUI();toast('탈퇴했어요. 기록을 모두 지웠어요')}catch(e){toast('탈퇴 처리에 실패했어요. 잠시 뒤 다시 해 주세요')}}
 function authUI(){const el=$('#authBox');if(!el)return;
  if(!SB_ON){el.classList.add('hide');return}
  el.classList.remove('hide');$('#betaBox').classList.add('hide');
  if(!user){$('#authMsg').innerHTML=`<b>오픈 이벤트</b> · 선착순 10명 <b>평생 PRO 무료</b><span id="seatLeft"></span>`;$('#authBtn').textContent='카카오로 시작하기';$('#authBtn').classList.remove('hide')}
- else if(seat&&seat.pro){$('#authMsg').innerHTML=`<b>PRO 회원</b> · 오픈 이벤트 ${seat.seq}번째 코치님, 평생 무료예요`;$('#authBtn').classList.add('hide')}
- else{$('#authMsg').innerHTML=`<b>무료 회원</b> · 선착순 이벤트가 마감됐어요`;$('#authBtn').classList.add('hide')}
- seatsLeft()}
-async function seatsLeft(){if(!sb||user)return;try{const{data}=await sb.rpc('coach_seats_left');const s=$('#seatLeft');if(s)s.textContent=data>0?` · 남은 자리 ${data}/10`:' · 마감';}catch(e){}}
-async function claim(){try{const{data,error}=await sb.rpc('coach_claim_seat');if(error)throw error;seat=Array.isArray(data)?data[0]:data;isPro=!!(seat&&seat.pro);
+ else if(seat&&seat.pro){$('#authMsg').innerHTML=`<b>PRO 회원</b> · 오픈 이벤트 ${Number(seat.seq)|0}번째 코치님, 평생 무료예요${ACCT}`;$('#authBtn').classList.add('hide')}
+ else{$('#authMsg').innerHTML=`<b>무료 회원</b> · 선착순 이벤트가 마감됐어요${ACCT}`;$('#authBtn').classList.add('hide')}
+ seatsLeft();const lo=$('#logout'),lv=$('#leave');if(lo)lo.onclick=logout;if(lv)lv.onclick=leave}
+async function seatsLeft(){if(!sb||user)return;try{const{data,error}=await sb.rpc('coach_seats_left');const s=$('#seatLeft');if(s&&!error&&typeof data==='number')s.textContent=data>0?` · 남은 자리 ${data}/10`:' · 마감';}catch(e){}}
+async function claim(){try{const{data,error}=await sb.rpc('coach_claim_seat');if(error)throw error;seat=Array.isArray(data)?data[0]:data;isPro=!!(seat&&seat.pro);if(isPro)await loadPro();
  if(seat&&!localStorage.getItem('coach_seen_'+seat.seq)){try{localStorage.setItem('coach_seen_'+seat.seq,'1')}catch(_){}toast(seat.pro?`축하해요! ${seat.seq}번째 코치님, 평생 PRO가 열렸어요`:'아쉽게도 선착순 10명이 마감됐어요. 무료로 계속 쓸 수 있어요')}}catch(e){toast('회원 정보를 불러오지 못했어요')}authUI()}
+let PRO_LOADED=ST.every(x=>x.a);
+async function loadPro(){if(PRO_LOADED)return;try{const{data,error}=await sb.rpc('coach_pro_content');if(error)throw error;for(const k in data){const x=ST.find(y=>y.id===k);if(x)x.a=data[k]}PRO_LOADED=ST.every(x=>x.a)}catch(e){toast('PRO 훈련 정보를 불러오지 못했어요. 새로고침해 주세요')}}
 async function login(){if(!sb)return;await sb.auth.signInWithOAuth({provider:'kakao',options:{redirectTo:location.origin+location.pathname}})}
-if(SB_ON){sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,detectSessionInUrl:true}});
+if(SB_ON){sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{flowType:'pkce',persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
  sb.auth.getSession().then(({data})=>{user=data.session&&data.session.user;if(user)claim();else authUI()});
  sb.auth.onAuthStateChange((ev,s)=>{const u=s&&s.user;if(u&&(!user||u.id!==user.id)){user=u;claim()}else if(!u&&user){user=null;seat=null;isPro=false;authUI()}})}
 $('#authBtn').onclick=login;
