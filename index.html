@@ -17,6 +17,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="COACH NOTE">
 
+<script defer src="/_vercel/insights/script.js"></script>
+
 <script src="/vendor/html2canvas.min.js"></script>
 <script src="/vendor/supabase.js"></script>
 <script src="/config.js"></script>
@@ -1058,6 +1060,7 @@ $('#fbShare').onclick=()=>{if(need('share'))openShare('fb')};$('#sesShare').oncl
 const FREE_ST=['pos','direct','hp','zonal','counter','gegen'];
 const PROTAG='<em class="protag">PRO</em>';
 const BETA=!(window.COACH_SB_URL&&window.COACH_SB_KEY); // 서버 연결 전: 베타(전체 무료) / 연결 후: 선착순 10명만 PRO
+const PRO_OPEN=!!window.COACH_PRO_OPEN; // false면 PRO 준비 중(무료 버전만 공개)
 let isPro=false;try{isPro=localStorage.getItem('coach_pro')==='1'}catch(e){}
 let previewFree=false;
 const LIM={swap:3,fb:2};
@@ -1066,12 +1069,12 @@ const PAYMSG={style:'이 스타일은 PRO에서 쓸 수 있어요',time:'1시간
 function need(f){const free=previewFree||(!BETA&&!isPro);if(!free){if(f==='style'&&typeof PRO_LOADED!=='undefined'&&!PRO_LOADED){toast('PRO 훈련 정보를 불러오는 중이에요. 잠시 뒤 다시 눌러 주세요');return false}return true}
  if(f==='swap'||f==='fb'){const c=cnt(f,f==='swap'?'day':'month');if(c.n<LIM[f]){c.inc();return true}}
  openPay(f);return false}
-function openPay(f){$('#payWhy').textContent=PAYMSG[f]||'PRO 기능이에요';$('#payTrial').textContent=(typeof SB_ON!=='undefined'&&SB_ON&&!user)?'카카오로 시작하고 선착순 자리 확인':'7일 무료로 써 보기';$('#pay').classList.remove('hide');document.body.style.overflow='hidden'}
+function openPay(f){if(!BETA&&!PRO_OPEN){$('#payWhy').textContent=PAYMSG[f]||'PRO 기능이에요';const pc=$('#paySheet .paycard');if(pc)pc.innerHTML='<div class="pp"><b>PRO는 준비 중이에요</b><span>곧 열려요. 지금은 무료 기능을 마음껏 써 보세요</span></div>';const ft=$('#paySheet .xs');if(ft)ft.textContent='열리면 인스타그램에서 먼저 알려 드릴게요';$('#payTrial').textContent='알겠어요';$('#pay').classList.remove('hide');document.body.style.overflow='hidden';return}$('#payWhy').textContent=PAYMSG[f]||'PRO 기능이에요';$('#payTrial').textContent=(typeof SB_ON!=='undefined'&&SB_ON&&!user)?'카카오로 시작하고 선착순 자리 확인':'7일 무료로 써 보기';$('#pay').classList.remove('hide');document.body.style.overflow='hidden'}
 $('#payClose').onclick=()=>{$('#pay').classList.add('hide');document.body.style.overflow=''};
 $('#pay').onclick=e=>{if(e.target.id==='pay')$('#payClose').onclick()};
-$('#payTrial').onclick=()=>{if(typeof SB_ON!=='undefined'&&SB_ON&&!user){login();return}toast('결제 연결은 준비 중이에요. 조금만 기다려 주세요');$('#payClose').onclick()};
+$('#payTrial').onclick=()=>{if(!BETA&&!PRO_OPEN){$('#payClose').onclick();return}if(typeof SB_ON!=='undefined'&&SB_ON&&!user){login();return}toast('결제 연결은 준비 중이에요. 조금만 기다려 주세요');$('#payClose').onclick()};
 $('#freeMode').onchange=e=>{previewFree=e.target.checked;if(previewFree){if(dur!==60){dur=60;over=false}PH.forEach(([g])=>{if(pick[g]&&!FREE_ST.includes(pick[g]))pick[g]=null});if(!anyPick())pick.att='pos';renderPick()}toast(previewFree?'무료 회원 화면으로 보는 중이에요':'베타(전체 무료) 화면으로 돌아왔어요')};
-if(!BETA){dur=60;over=false;renderPick()}
+if(!BETA){dur=60;over=false;renderPick();const bb=$('#betaBox');if(bb)bb.classList.add('hide')}
 $('#freeMode').addEventListener('change',()=>{if(sTopic)showSolo(true)});
 
 /* 개인 훈련 (실서비스: PRO 내용은 서버에서) */
@@ -1114,7 +1117,7 @@ renderSolo();
 
 /* 로그인 · 선착순 PRO */
 const SB_URL=window.COACH_SB_URL||'',SB_KEY=window.COACH_SB_KEY||'';
-const SB_ON=!!(SB_URL&&SB_KEY&&window.supabase);
+const SB_ON=!!(SB_URL&&SB_KEY&&window.supabase&&PRO_OPEN); // PRO 준비 중엔 로그인도 끔
 let sb=null,user=null,seat=null;
 const ACCT='<span class="acct"><button id="logout">로그아웃</button> · <button id="leave">탈퇴</button></span>';
 async function logout(){try{await sb.auth.signOut()}catch(e){}user=null;seat=null;isPro=false;authUI();toast('로그아웃했어요')}
