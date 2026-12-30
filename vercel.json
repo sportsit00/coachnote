@@ -5,7 +5,7 @@
    "headers": [
     {
      "key": "Content-Security-Policy",
-     "value": "default-src 'self'; script-src 'self' 'sha256-aQMZmIOnOjqfSs8PMEi3OeaBZEloHpiP0HrPz7XLoY0='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://tykxjablkhlkyilugjjd.supabase.co wss://tykxjablkhlkyilugjjd.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://tykxjablkhlkyilugjjd.supabase.co; object-src 'none'"
+     "value": "default-src 'self'; script-src 'self' 'sha256-PgDNnNKF9VbhZ8/A7dsLTUqKYP8m5pLvH3Fb6DiCPec='; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src 'self' https://cdn.jsdelivr.net; img-src 'self' data: blob: https:; connect-src 'self' https://tykxjablkhlkyilugjjd.supabase.co wss://tykxjablkhlkyilugjjd.supabase.co; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://tykxjablkhlkyilugjjd.supabase.co; object-src 'none'"
     },
     {
      "key": "X-Content-Type-Options",
